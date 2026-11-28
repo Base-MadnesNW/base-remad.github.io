@@ -3618,10 +3618,10 @@
 
 // Функция для отметки предмета прямо в списке долгов
 function toggleDebtItem(bossName, itemName, el) {
-    // Сохраняем во все возможные префиксы (включая пустой, как в карточках боссов)
+    // Сохраняем во все возможные префиксы, включая пустой
     const possiblePrefixes = ['M', 'F', 'S', ''];
     possiblePrefixes.forEach(prefix => {
-        // Формируем ключ ТОЧНО так же, как в renderBosses
+        // Формируем ключ так же, как в renderBosses (drop_ИмяБосса_префикс_ИмяПредмета)
         const key = `drop_${bossName}_${prefix}_${itemName}`;
         localStorage.setItem(key, el.checked);
     });
