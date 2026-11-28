@@ -1636,19 +1636,6 @@
 
     <!-- 1. БУЙНЫЕ -->
     <section id="bosses" class="tab-section active">
-       <!-- ПОДКЛАДКА: ДОЛГИ БУЙНЫХ -->
-      <div class="floor-block" style="margin-bottom: 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-card);">
-        <button class="floor-header" onclick="toggleFloor('bossDebts')" style="border-left-color: var(--accent); background: transparent; border: none; border-bottom: 1px solid var(--border);">
-            <span style="display: flex; align-items: center; gap: 10px;">
-                <span style="font-size: 24px;">📋Долги буйных</span>
-                <span>(не выбитые вещи)</span>
-            </span>
-            <span class="arrow-icon">▼</span>
-        </button>
-        <div class="floor-content" id="bossDebts" style="padding: 15px;">
-            <div id="debtList"></div>
-        </div>
-      </div> 
       <div class="toolbar">
         <input type="text" class="search-input" id="searchBoss" placeholder="Поиск буйного (например: Руди, Вальтер)..." oninput="filterBosses()">
         <div class="toolbar-actions">
@@ -2155,8 +2142,6 @@
       localStorage.setItem(key, checked);
       if (checked) el.classList.add('checked');
       else el.classList.remove('checked');
-      if (typeof renderDebts === 'function') 
-               
     }
 
     // --- РЕНДЕР БУЙНЫХ ---
@@ -3486,115 +3471,9 @@
         });
     }
 
-    // --- ЛОГИКА ДОЛГОВ БУЙНЫХ (С ОТМЕТКАМИ) ---
-    function renderDebts() {
-        const container = document.getElementById("debtList");
-        if (!container) return;
-        
-        const floors = [...new Set(bosses.map(b => b.floor.split('-')[0]))].sort((a, b) => { if (a === '$') return 1; if (b === '$') return -1; return a.localeCompare(b); });
-        let html = "";
+    
 
-        floors.forEach(floor => {
-            const floorBosses = bosses.filter(b => b.floor.startsWith(floor));
-            let floorDebtHtml = "";
-            let floorDebtsCount = 0;
-
-            floorBosses.forEach(boss => {
-                if (!boss.drop || boss.drop === "Комната" || boss.drop === "?" || boss.drop === "—") return;
-
-                let items = [];
-                if (boss.drop.includes('|')) {
-                    const parts = boss.drop.split('|');
-                    items = [...new Set([
-                        ...parts[0].replace('(М):', '').split(',').map(s => s.trim()),
-                        ...parts[1].replace('(Ж):', '').split(',').map(s => s.trim())
-                    ])];
-                } else {
-                    items = boss.drop.split(',').map(s => s.trim());
-                }
-                items = items.filter(i => i && i !== "Комната");
-
-                let missingItemsHtml = "";
-                items.forEach(item => {
-                    const cleanName = item.replace(/\(x\d+\)/g, '').trim();
-                    
-                    // Проверяем, выбит ли предмет (ищем галочку в localStorage)
-                    let isFound = false;
-                    const possiblePrefixes = ['M', 'F', 'S', ''];
-                    for (let prefix of possiblePrefixes) {
-                        if (localStorage.getItem(`drop_${boss.name}_${prefix}_${cleanName}`) === 'true') {
-                            isFound = true;
-                            break;
-                        }
-                    }
-
-                    // Если предмет НЕ выбит, показываем его с чекбоксом
-                    if (!isFound) {
-                        const uniqueId = `debt_${boss.name}_${cleanName}`;
-                        missingItemsHtml += `
-                            <label class="checkbox-label" style="margin-right: 6px; margin-bottom: 6px; display: inline-flex; align-items: center; gap: 5px;" id="lbl_${uniqueId}">
-                                <input type="checkbox" onchange="toggleDebtItem('${boss.name}', '${cleanName}', this)">
-                                <span>${item}</span>
-                            </label>
-                        `;
-                    }
-                });
-
-                if (missingItemsHtml !== "") {
-                    floorDebtsCount++;
-                    floorDebtHtml += `
-                    <div style="background: rgba(0,0,0,0.3); padding: 10px; margin-bottom: 8px; border-radius: 6px; border-left: 3px solid #e74c3c;">
-                        <div style="font-weight: bold; color: #f39c12; margin-bottom: 8px;">
-                            ${boss.name} <span style="font-size: 12px; color: #888;">(${boss.floor})</span>
-                        </div>
-                        <div style="display: flex; flex-wrap: wrap;">
-                            ${missingItemsHtml}
-                        </div>
-                    </div>`;
-                }
-            });
-
-            if (floorDebtsCount > 0) {
-                const subFloorId = `debt-floor-${floor}`;
-                html += `
-                <div style="margin-bottom: 10px;">
-                    <button class="floor-header" onclick="toggleFloor('${subFloorId}')" style="background: rgba(255,255,255,0.05); border-left-color: var(--gold); font-size: 14px; padding: 10px;">
-                        <span>Этаж ${floor} <span style="color: #888; font-size: 12px; margin-left: 10px;">(долгов: ${floorDebtsCount})</span></span>
-                        <span class="arrow-icon">▼</span>
-                    </button>
-                    <div class="floor-content" id="${subFloorId}" style="padding-top: 10px;">
-                        ${floorDebtHtml}
-                    </div>
-                </div>`;
-            }
-        });
-
-        if (html === "") {
-            container.innerHTML = `<div style="text-align: center; padding: 20px; color: #2ecc71; font-weight: bold;">🎉 Все вещи выбиты! Долгов нет.</div>`;
-        } else {
-            container.innerHTML = html;
-        }
-    }
-
-    // Функция для отметки предмета прямо в списке долгов
-    function toggleDebtItem(bossName, itemName, el) {
-        // Сохраняем галочку во все возможные префиксы (M, F, S), чтобы не гадать
-        const possiblePrefixes = ['M', 'F', 'S'];
-        possiblePrefixes.forEach(prefix => {
-            localStorage.setItem(`drop_${bossName}_${prefix}_${itemName}`, el.checked);
-        });
-        
-        // Меняем стиль лейбла
-        if (el.checked) {
-            el.parentElement.classList.add('checked');
-        } else {
-            el.parentElement.classList.remove('checked');
-        }
-        // Если хочешь, чтобы предмет сразу исчезал — раскомментируй строчку ниже
-         setTimeout(renderDebts, 300);
-    }
     // Инициализация
-    renderDebts();
     renderSets();
     renderBosses();
     renderBusinesses();
