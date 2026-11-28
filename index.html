@@ -3633,6 +3633,12 @@ function toggleDebtItem(bossName, itemName, el) {
     if (typeof renderBosses === 'function') {
         renderBosses(document.getElementById("searchBoss").value); 
     }
+      // Удаляем предмет из списка долгов через 3 секунды
+    setTimeout(() => {
+        if (typeof renderDebts === 'function') {
+            renderDebts();
+        }
+    }, 3000); // 3000 миллисекунд = 3 секунды
 }
     // Инициализация
     renderDebts();
