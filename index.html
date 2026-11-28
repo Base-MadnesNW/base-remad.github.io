@@ -3616,12 +3616,14 @@
         }
     }
 
-    // Функция для отметки предмета прямо в списке долгов
+// Функция для отметки предмета прямо в списке долгов
 function toggleDebtItem(bossName, itemName, el) {
-    // Сохраняем во все возможные префиксы
-    const possiblePrefixes = ['M', 'F', 'S'];
+    // Сохраняем во все возможные префиксы (включая пустой, как в карточках боссов)
+    const possiblePrefixes = ['M', 'F', 'S', ''];
     possiblePrefixes.forEach(prefix => {
-        localStorage.setItem(`drop_${bossName}_${prefix}_${itemName}`, el.checked);
+        // Формируем ключ ТОЧНО так же, как в renderBosses
+        const key = `drop_${bossName}_${prefix}_${itemName}`;
+        localStorage.setItem(key, el.checked);
     });
     
     if (el.checked) el.parentElement.classList.add('checked');
@@ -3629,7 +3631,7 @@ function toggleDebtItem(bossName, itemName, el) {
     
     // Синхронизация: обновляем карточки боссов
     if (typeof renderBosses === 'function') {
-        renderBosses(document.getElementById("searchBoss").value); // Перерисовываем с учетом поиска
+        renderBosses(document.getElementById("searchBoss").value); 
     }
 }
     // Инициализация
