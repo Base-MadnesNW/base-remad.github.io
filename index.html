@@ -2165,7 +2165,8 @@
         end: "22:00",
         raider: "•NW•NapasiKk",
         link: "https://remad.me/i/6uWI6bPecTEj",
-        bosses: ["Бабушка", "Экзекутор", "Нерожденные"] // Имена должны совпадать с теми, что в массиве bosses
+        bosses: ["Бабушка", "Экзекутор", "Нерожденные"], // Имена должны совпадать с теми, что в массиве bosses
+        comment: "Сбор у входа, не опаздывать! Берем пару Безлимитов."
       },
       {
         title: "-",
@@ -3744,7 +3745,7 @@ function toggleDebtItem(bossName, itemName, el) {
             card.style.marginBottom = "20px";
             card.style.padding = "20px";
             
-            card.innerHTML = `
+             card.innerHTML = `
                 <!-- Картинки боссов -->
                 <div style="display: flex; justify-content: center; flex-wrap: wrap; margin-bottom: 15px; gap: 15px;">
                     ${bossesHtml}
@@ -3758,8 +3759,8 @@ function toggleDebtItem(bossName, itemName, el) {
                         ${raid.title}
                     </h3>
                     
-                    <!-- Время в микро-блоках -->
-                    <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                    <!-- Время (ближе к центру) -->
+                    <div style="display: flex; justify-content: center; gap: 40px; margin-bottom: 20px;">
                         <div style="background: rgba(255,255,255,0.08); border: 1px solid var(--border); padding: 8px 16px; border-radius: 6px; font-size: 0.95rem; color: var(--text-muted);">
                             Начало: <b style="color: var(--text-main); font-size: 1.1rem;">${raid.start} МСК</b>
                         </div>
@@ -3768,13 +3769,19 @@ function toggleDebtItem(bossName, itemName, el) {
                         </div>
                     </div>
 
-                    <!-- Рейдер (ссылка) -->
-                    <div style="font-size: 1.1rem;">
-                        <span style="color: var(--text-muted);">Рейдер (рефф):</span> 
+                    <!-- Рейдер (Крупнее) -->
+                    <div style="font-size: 1.3rem; margin-bottom: 10px;">
+                        <span style="color: var(--text-muted); font-size: 1rem;">Рейдер (рефф):</span> 
                         <a href="${raid.link.startsWith('http') ? raid.link : 'https://' + raid.link}" target="_blank" style="color: var(--gold); font-weight: 800; text-decoration: none; border-bottom: 2px solid var(--gold); padding-bottom: 2px; margin-left: 5px;">
                             ${raid.raider}
                         </a>
                     </div>
+
+                    <!-- Комментарий -->
+                    ${raid.comment ? `
+                    <div style="font-size: 0.9rem; color: var(--text-muted); font-style: italic; margin-top: 15px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.1);">
+                        "${raid.comment}"
+                    </div>` : ''}
                 </div>
             `;
             
