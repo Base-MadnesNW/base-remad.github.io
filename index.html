@@ -2626,7 +2626,7 @@
     }
 
     // --- КАЛЬКУЛЯТОР W ---
-         function calculateW() {
+   function calculateW() {
         const A_init = parseInt(document.getElementById('inp-A').value) || 0;
         const I_init = parseInt(document.getElementById('inp-I').value) || 0;
         const F_init = parseInt(document.getElementById('inp-F').value) || 0;
@@ -2635,93 +2635,82 @@
         const Z_init = parseInt(document.getElementById('inp-Z').value) || 0;
         const W_init = parseInt(document.getElementById('inp-W').value) || 0;
 
-        // 1. Считаем прямые крафты (из того, что есть на руках)
+        // --- ШАГ 1: ПРЯМЫЕ КРАФТЫ ---
         let curA = A_init, curI = I_init, curF = F_init, curS = S_init, curZ = Z_init, curX = X_init;
         
-        let w_as = Math.min(Math.floor(curA / 3), Math.floor(curS / 2));
-        curA -= w_as * 3; curS -= w_as * 2;
+        let dir_w_as = Math.min(Math.floor(curA / 3), Math.floor(curS / 2));
+        curA -= dir_w_as * 3; curS -= dir_w_as * 2;
 
-        let w_iz = Math.min(Math.floor(curI / 3), Math.floor(curZ / 2));
-        curI -= w_iz * 3; curZ -= w_iz * 2;
+        let dir_w_iz = Math.min(Math.floor(curI / 3), Math.floor(curZ / 2));
+        curI -= dir_w_iz * 3; curZ -= dir_w_iz * 2;
 
-        let w_fx = Math.min(Math.floor(curF / 3), Math.floor(curX / 2));
-        curF -= w_fx * 3; curX -= w_fx * 2;
+        let dir_w_fx = Math.min(Math.floor(curF / 3), Math.floor(curX / 2));
+        curF -= dir_w_fx * 3; curX -= dir_w_fx * 2;
 
-        let totalDirectW = w_as + w_iz + w_fx;
+        let totalDirectW = dir_w_as + dir_w_iz + dir_w_fx;
 
-        // 2. Умный крафт ингредиентов (только если они сразу пойдут в дело)
+        // --- ШАГ 2: УМНЫЙ КРАФТ ИНГРЕДИЕНТОВ ---
         let craftZ = 0, craftS = 0, craftX = 0;
-        let extraW_as = 0, extraW_iz = 0, extraW_fx = 0;
+        let extra_w_as = 0, extra_w_iz = 0, extra_w_fx = 0;
 
-        // Пытаемся использовать остатки F и A для Z, а затем Z для W с I
+        // Z (F + A)
         let potentialZ = Math.min(curF, curA);
         if (potentialZ > 0) {
-            let canCraftW_iz = Math.min(Math.floor((curI + potentialZ) / 3), Math.floor((curZ + potentialZ) / 2));
-            // Проверяем, даст ли это новые W по сравнению с тем, что уже можно собрать
-            let currentW_iz = Math.min(Math.floor(curI / 3), Math.floor(curZ / 2));
-            
-            if (canCraftW_iz > currentW_iz) {
-                // Если да, то крафтим ровно столько Z, сколько нужно для прироста W
-                let neededW = canCraftW_iz - currentW_iz;
-                // На 1 W нужно 2Z. Значит, нужно 2 * neededW Z.
-                // Но мы ограничены остатком F и A.
-                let craftZ_needed = neededW * 2;
-                craftZ = Math.min(craftZ_needed, potentialZ);
-                
+            let canCraftW = Math.min(Math.floor((curI + potentialZ) / 3), Math.floor((curZ + potentialZ) / 2));
+            let currentW = Math.min(Math.floor(curI / 3), Math.floor(curZ / 2));
+            if (canCraftW > currentW) {
+                let needed = canCraftW - currentW;
+                craftZ = Math.min(needed * 2, potentialZ);
                 curF -= craftZ; curA -= craftZ; curZ += craftZ;
-                w_iz += Math.floor(craftZ / 2); // Добавляем новые W
-                extraW_iz = Math.floor(craftZ / 2);
-                curI -= extraW_iz * 3;
-                curZ -= extraW_iz * 2;
+                
+                let newW = Math.min(Math.floor(curI / 3), Math.floor(curZ / 2));
+                extra_w_iz += newW;
+                curI -= newW * 3; curZ -= newW * 2;
             }
         }
 
-        // Пытаемся использовать остатки F и I для S, а затем S для W с A
+        // S (F + I)
         let potentialS = Math.min(curF, curI);
         if (potentialS > 0) {
-            let canCraftW_as = Math.min(Math.floor((curA + potentialS) / 3), Math.floor((curS + potentialS) / 2));
-            let currentW_as = Math.min(Math.floor(curA / 3), Math.floor(curS / 2));
-            
-            if (canCraftW_as > currentW_as) {
-                let neededW = canCraftW_as - currentW_as;
-                let craftS_needed = neededW * 2;
-                craftS = Math.min(craftS_needed, potentialS);
-                
+            let canCraftW = Math.min(Math.floor((curA + potentialS) / 3), Math.floor((curS + potentialS) / 2));
+            let currentW = Math.min(Math.floor(curA / 3), Math.floor(curS / 2));
+            if (canCraftW > currentW) {
+                let needed = canCraftW - currentW;
+                craftS = Math.min(needed * 2, potentialS);
                 curF -= craftS; curI -= craftS; curS += craftS;
-                w_as += Math.floor(craftS / 2);
-                extraW_as = Math.floor(craftS / 2);
-                curA -= extraW_as * 3;
-                curS -= extraW_as * 2;
+                
+                let newW = Math.min(Math.floor(curA / 3), Math.floor(curS / 2));
+                extra_w_as += newW;
+                curA -= newW * 3; curS -= newW * 2;
             }
         }
 
-        // Пытаемся использовать остатки I и A для X, а затем X для W с F
+        // X (I + A)
         let potentialX = Math.min(curI, curA);
         if (potentialX > 0) {
-            let canCraftW_fx = Math.min(Math.floor((curF + potentialX) / 3), Math.floor((curX + potentialX) / 2));
-            let currentW_fx = Math.min(Math.floor(curF / 3), Math.floor(curX / 2));
-            
-            if (canCraftW_fx > currentW_fx) {
-                let neededW = canCraftW_fx - currentW_fx;
-                let craftX_needed = neededW * 2;
-                craftX = Math.min(craftX_needed, potentialX);
-                
+            let canCraftW = Math.min(Math.floor((curF + potentialX) / 3), Math.floor((curX + potentialX) / 2));
+            let currentW = Math.min(Math.floor(curF / 3), Math.floor(curX / 2));
+            if (canCraftW > currentW) {
+                let needed = canCraftW - currentW;
+                craftX = Math.min(needed * 2, potentialX);
                 curI -= craftX; curA -= craftX; curX += craftX;
-                w_fx += Math.floor(craftX / 2);
-                extraW_fx = Math.floor(craftX / 2);
-                curF -= extraW_fx * 3;
-                curX -= extraW_fx * 2;
+                
+                let newW = Math.min(Math.floor(curF / 3), Math.floor(curX / 2));
+                extra_w_fx += newW;
+                curF -= newW * 3; curX -= newW * 2;
             }
         }
 
-        // Финальный пересчет (на случай, если остались излишки, которые можно использовать)
-        let finalW_as = Math.min(Math.floor(curA / 3), Math.floor(curS / 2));
-        let finalW_iz = Math.min(Math.floor(curI / 3), Math.floor(curZ / 2));
-        let finalW_fx = Math.min(Math.floor(curF / 3), Math.floor(curX / 2));
+        // --- ШАГ 3: ФИНАЛЬНЫЙ СБОР (если что-то осталось) ---
+        let final_w_as = Math.min(Math.floor(curA / 3), Math.floor(curS / 2));
+        let final_w_iz = Math.min(Math.floor(curI / 3), Math.floor(curZ / 2));
+        let final_w_fx = Math.min(Math.floor(curF / 3), Math.floor(curX / 2));
 
-        // Суммируем всё
-        let totalW = totalDirectW + extraW_as + extraW_iz + extraW_fx + finalW_as + finalW_iz + finalW_fx;
-        let totalActions = totalDirectW + craftZ + craftS + craftX + extraW_as + extraW_iz + extraW_fx + finalW_as + finalW_iz + finalW_fx;
+        let totalExtraW = extra_w_as + extra_w_iz + extra_w_fx + final_w_as + final_w_iz + final_w_fx;
+
+        // Итоги
+        let totalW = totalDirectW + totalExtraW;
+        let totalActions = totalDirectW + craftZ + craftS + craftX + totalExtraW;
         let total_w_final = totalW + W_init;
         let cost = totalActions * 50;
 
@@ -2732,9 +2721,9 @@
         // ШАГ 1
         html += `<div style="color: #2ecc71; margin-bottom: 5px;">1. Прямые крафты (из имеющегося):</div>`;
         html += `<div style="margin-left: 10px; margin-bottom: 5px;">`;
-        if (w_as > 0) html += `Собрать ${w_as} W из 3A+2S<br>`;
-        if (w_iz > 0) html += `Собрать ${w_iz} W из 3I+2Z<br>`;
-        if (w_fx > 0) html += `Собрать ${w_fx} W из 3F+2X<br>`;
+        if (dir_w_as > 0) html += `Собрать ${dir_w_as} W из 3A+2S<br>`;
+        if (dir_w_iz > 0) html += `Собрать ${dir_w_iz} W из 3I+2Z<br>`;
+        if (dir_w_fx > 0) html += `Собрать ${dir_w_fx} W из 3F+2X<br>`;
         if (totalDirectW === 0) html += `Нет ресурсов для прямого крафта.<br>`;
         html += `</div>`;
 
@@ -2750,17 +2739,20 @@
         // ШАГ 3
         html += `<div style="color: #e74c3c; margin-bottom: 5px; margin-top: 10px;">3. Финальный сбор W (из остатков):</div>`;
         html += `<div style="margin-left: 10px; margin-bottom: 5px;">`;
-        if (finalW_as > 0) html += `Собрать ${finalW_as} W из 3A+2S<br>`;
-        if (finalW_iz > 0) html += `Собрать ${finalW_iz} W из 3I+2Z<br>`;
-        if (finalW_fx > 0) html += `Собрать ${finalW_fx} W из 3F+2X<br>`;
-        if (finalW_as === 0 && finalW_iz === 0 && finalW_fx === 0) html += `Нет остатков для финального сбора.<br>`;
+        if (extra_w_as > 0) html += `Собрать ${extra_w_as} W из 3A+2S<br>`;
+        if (extra_w_iz > 0) html += `Собрать ${extra_w_iz} W из 3I+2Z<br>`;
+        if (extra_w_fx > 0) html += `Собрать ${extra_w_fx} W из 3F+2X<br>`;
+        if (final_w_as > 0) html += `Собрать ${final_w_as} W из 3A+2S (остатки)<br>`;
+        if (final_w_iz > 0) html += `Собрать ${final_w_iz} W из 3I+2Z (остатки)<br>`;
+        if (final_w_fx > 0) html += `Собрать ${final_w_fx} W из 3F+2X (остатки)<br>`;
+        if (totalExtraW === 0) html += `Нет остатков для финального сбора.<br>`;
         html += `</div>`;
 
         // ИТОГ
         html += `<div style="color: #f1c40f; margin-bottom: 5px; margin-top: 10px; font-weight: bold;">=== ИТОГ ===</div>`;
         html += `<div style="margin-left: 10px;">`;
         html += `Прямых W: ${totalDirectW}<br>`;
-        html += `Дополнительных W: ${extraW_as + extraW_iz + extraW_fx + finalW_as + finalW_iz + finalW_fx}<br>`;
+        html += `Дополнительных W (из остатков): ${totalExtraW}<br>`;
         html += `<b>Новых W: <span style="color: #2ecc71;">${totalW}</span></b><br>`;
         html += `<b>Всего W: <span style="color: #f39c12;">${total_w_final}</span></b><br>`;
         html += `Потрачено действий: ${totalActions}<br>`;
@@ -2769,6 +2761,7 @@
 
         container.innerHTML = html;
     }
+    
     // --- СИСТЕМА УРОВНЕЙ И СЧЁТЧИКА ГУСЕНИЦЫ (100% совместимые Unicode-символы) ---
     const roachTiers = [
       { level: 1, name: "Обычная гусеница", min: 0, icon: "🐛", color: "#8b95a5", filter: "none" },
