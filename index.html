@@ -3743,27 +3743,17 @@ function toggleDebtItem(bossName, itemName, el) {
             card.style.padding = "20px";
             
             card.innerHTML = `
- <div style="display: flex; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; gap: 10px;">
+                <div style="display: flex; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; gap: 10px;">
                     ${bossesHtml}
                 </div>
                 
                 <div style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; border-left: 4px solid var(--accent);">
-                    <h3 style="color: var(--gold); margin-top: 0; margin-bottom: 15px; font-size: 1.2rem;">${raid.title}</h3>
-                    
-                    <!-- Блоки с временем -->
-                    <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
-                        <div style="background: rgba(255,255,255,0.05); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; font-size: 0.9rem;">
-                            <span style="color: var(--text-muted);">🕒 Начало:</span> <b style="color: var(--text-main);">${raid.start} МСК</b>
-                        </div>
-                        <div style="background: rgba(255,255,255,0.05); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; font-size: 0.9rem;">
-                            <span style="color: var(--text-muted);">🕒 Конец:</span> <b style="color: var(--text-main);">${raid.end} МСК</b>
-                        </div>
-                    </div>
-
-                    <!-- Рейдер и ссылка -->
-                    <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.95rem;">
-                        <div>👤 <b>Рейдер:</b> <a href="https://vk.com/${raid.raider.replace('•NW•', '')}" target="_blank" style="color: var(--gold); font-size: 1.1rem; font-weight: bold; text-decoration: none; border-bottom: 1px dashed var(--gold);">${raid.raider}</a></div>
-                        <div>🔗 <b>Рефф:</b> <a href="${raid.link.startsWith('http') ? raid.link : 'https://' + raid.link}" target="_blank" style="color: var(--pills); text-decoration: underline;">${raid.link}</a></div>
+                    <h3 style="color: var(--gold); margin-top: 0; margin-bottom: 10px;">${raid.title}</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 14px; color: var(--text-main);">
+                        <div>🕒 <b>Начало:</b> ${raid.start} МСК</div>
+                        <div>🕒 <b>Конец:</b> ${raid.end} МСК</div>
+                        <div>👤 <b>Рейдер:</b> ${raid.raider}</div>
+                        <div>🔗 <b>Рефф:</b> <a href="${raid.link}" target="_blank" style="color: var(--gold); text-decoration: underline;">${raid.link}</a></div>
                     </div>
                 </div>
             `;
