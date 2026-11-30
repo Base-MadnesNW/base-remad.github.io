@@ -2626,7 +2626,7 @@
     }
 
     // --- КАЛЬКУЛЯТОР W ---
-   function calculateW() {
+     function calculateW() {
         const A_init = parseInt(document.getElementById('inp-A').value) || 0;
         const I_init = parseInt(document.getElementById('inp-I').value) || 0;
         const F_init = parseInt(document.getElementById('inp-F').value) || 0;
@@ -2649,56 +2649,50 @@
 
         let totalDirectW = dir_w_as + dir_w_iz + dir_w_fx;
 
-        // --- ШАГ 2: УМНЫЙ КРАФТ ИНГРЕДИЕНТОВ ---
+        // --- ШАГ 2: КРАФТ ИНГРЕДИЕНТОВ (ТОЛЬКО ПОД НУЖНОЕ КОЛИЧЕСТВО) ---
         let craftZ = 0, craftS = 0, craftX = 0;
         let extra_w_as = 0, extra_w_iz = 0, extra_w_fx = 0;
 
-        // Z (F + A)
-        let potentialZ = Math.min(curF, curA);
-        if (potentialZ > 0) {
-            let canCraftW = Math.min(Math.floor((curI + potentialZ) / 3), Math.floor((curZ + potentialZ) / 2));
-            let currentW = Math.min(Math.floor(curI / 3), Math.floor(curZ / 2));
-            if (canCraftW > currentW) {
-                let needed = canCraftW - currentW;
-                craftZ = Math.min(needed * 2, potentialZ);
-                curF -= craftZ; curA -= craftZ; curZ += craftZ;
-                
-                let newW = Math.min(Math.floor(curI / 3), Math.floor(curZ / 2));
-                extra_w_iz += newW;
-                curI -= newW * 3; curZ -= newW * 2;
-            }
+        // 1. Считаем, сколько Z нам нужно для I (с учетом лимита по F и A)
+        // На 1 W нужно 3I + 2Z. Значит, сколько W можно сделать из I?
+        let possibleW_from_I = Math.floor(curI / 3);
+        let neededZ = possibleW_from_I * 2 - curZ; // Сколько Z не хватает
+        if (neededZ > 0) {
+            // Сколько Z мы можем сделать из F и A?
+            let maxCraftZ = Math.min(curF, curA);
+            craftZ = Math.min(neededZ, maxCraftZ);
+            
+            curF -= craftZ; curA -= craftZ; curZ += craftZ;
+            
+            // Теперь собираем W из I и Z
+            extra_w_iz = Math.min(Math.floor(curI / 3), Math.floor(curZ / 2));
+            curI -= extra_w_iz * 3; curZ -= extra_w_iz * 2;
         }
 
-        // S (F + I)
-        let potentialS = Math.min(curF, curI);
-        if (potentialS > 0) {
-            let canCraftW = Math.min(Math.floor((curA + potentialS) / 3), Math.floor((curS + potentialS) / 2));
-            let currentW = Math.min(Math.floor(curA / 3), Math.floor(curS / 2));
-            if (canCraftW > currentW) {
-                let needed = canCraftW - currentW;
-                craftS = Math.min(needed * 2, potentialS);
-                curF -= craftS; curI -= craftS; curS += craftS;
-                
-                let newW = Math.min(Math.floor(curA / 3), Math.floor(curS / 2));
-                extra_w_as += newW;
-                curA -= newW * 3; curS -= newW * 2;
-            }
+        // 2. Считаем, сколько S нам нужно для A (с учетом лимита по F и I)
+        let possibleW_from_A = Math.floor(curA / 3);
+        let neededS = possibleW_from_A * 2 - curS;
+        if (neededS > 0) {
+            let maxCraftS = Math.min(curF, curI);
+            craftS = Math.min(neededS, maxCraftS);
+            
+            curF -= craftS; curI -= craftS; curS += craftS;
+            
+            extra_w_as = Math.min(Math.floor(curA / 3), Math.floor(curS / 2));
+            curA -= extra_w_as * 3; curS -= extra_w_as * 2;
         }
 
-        // X (I + A)
-        let potentialX = Math.min(curI, curA);
-        if (potentialX > 0) {
-            let canCraftW = Math.min(Math.floor((curF + potentialX) / 3), Math.floor((curX + potentialX) / 2));
-            let currentW = Math.min(Math.floor(curF / 3), Math.floor(curX / 2));
-            if (canCraftW > currentW) {
-                let needed = canCraftW - currentW;
-                craftX = Math.min(needed * 2, potentialX);
-                curI -= craftX; curA -= craftX; curX += craftX;
-                
-                let newW = Math.min(Math.floor(curF / 3), Math.floor(curX / 2));
-                extra_w_fx += newW;
-                curF -= newW * 3; curX -= newW * 2;
-            }
+        // 3. Считаем, сколько X нам нужно для F (с учетом лимита по I и A)
+        let possibleW_from_F = Math.floor(curF / 3);
+        let neededX = possibleW_from_F * 2 - curX;
+        if (neededX > 0) {
+            let maxCraftX = Math.min(curI, curA);
+            craftX = Math.min(neededX, maxCraftX);
+            
+            curI -= craftX; curA -= craftX; curX += craftX;
+            
+            extra_w_fx = Math.min(Math.floor(curF / 3), Math.floor(curX / 2));
+            curF -= extra_w_fx * 3; curX -= extra_w_fx * 2;
         }
 
         // --- ШАГ 3: ФИНАЛЬНЫЙ СБОР (если что-то осталось) ---
