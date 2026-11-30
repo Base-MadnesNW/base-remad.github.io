@@ -1628,6 +1628,7 @@
       <button class="tab-btn" data-tab="info">Гайды и Таблицы</button>
       <button class="tab-btn" data-tab="quests">Квесты</button>
       <button class="tab-btn" data-tab="calc">Кальк W</button>
+      <button class="tab-btn" data-tab="raids">РЕЙДЫ</button>
       <button class="tab-btn" data-tab="thanks">🤝ПОДДЕРЖКА ПРОЕКТА🤝</button>
     </nav>
   </div>
@@ -1659,6 +1660,11 @@
       <div id="bossList"></div>
     </section>
 
+      <!-- СЕКЦИЯ РЕЙДОВ -->
+    <section id="raids" class="tab-section">
+      <div id="raidsList"></div>
+    </section>
+    
     <!-- 2. БИЗНЕСЫ -->
     <section id="businesses" class="tab-section">
       <div class="toolbar">
@@ -2151,7 +2157,26 @@
       { name: "Дальний угол", floor: "N-3", reqs: ["Кукла 7 + Коса 13", "Кукла 9 + Коса 16", "Кукла 21 + Коса 14", "Кукла 17 + Коса 25", "Кукла 20 + Коса 37", "Кукла 60 + Коса 10"], rewards: [{"exp": "—", "gold": "895", "pills": "—", "cash": "—"}, {"exp": "—", "gold": "990", "pills": "—", "cash": "—"}, {"exp": "—", "gold": "1626", "pills": "—", "cash": "—"}, {"exp": "—", "gold": "1766", "pills": "—", "cash": "—"}, {"exp": "—", "gold": "3817", "pills": "—", "cash": "—"}, {"exp": "—", "gold": "4098", "pills": "—", "cash": "—"}], total: "Кукла 134, Коса 115" }
     ];
 
-   
+    // --- ДАННЫЕ РЕЙДОВ ---
+    const raidsData = [
+      {
+        title: "Открытый рейд на F2-F3",
+        start: "21:00",
+        end: "22:00",
+        raider: "•NW•NapasiKk",
+        link: "remad.me/i/6uWI6bPe...",
+        bosses: ["Кровожадный Али", "Безликая", "Самсон"] // Имена должны совпадать с теми, что в массиве bosses
+      },
+      {
+        title: "Рейд на Вальтера",
+        start: "19:00",
+        end: "20:00",
+        raider: "•NW•Killproks",
+        link: "remad.me/i/example",
+        bosses: ["Вальтер Шпинне"]
+      }
+    ];
+    
 
 // --- НАВИГАЦИЯ ПО ВКЛАДКАМ ---
     const tabBtns = document.querySelectorAll('.tab-btn');
@@ -3679,7 +3704,67 @@ function toggleDebtItem(bossName, itemName, el) {
         }
     }, 3000); // 3000 миллисекунд = 3 секунды
 }
+ // --- ЛОГИКА РЕЙДОВ ---
+    function renderRaids() {
+        const container = document.getElementById("raidsList");
+        if (!container) return;
+        
+        container.innerHTML = "";
+        
+        if (raidsData.length === 0) {
+            container.innerHTML = "<p style='text-align:center; color:#888; margin-top:20px;'>Пока нет активных рейдов.</p>";
+            return;
+        }
+
+        raidsData.forEach(raid => {
+            // 1. Собираем картинки боссов
+            let bossesHtml = "";
+            raid.bosses.forEach(bossName => {
+                // Ищем босса в базе, чтобы взять его имя для картинки
+                const bossData = bosses.find(b => b.name === bossName);
+                if (bossData) {
+                    const safeName = bossData.name.replace(/[«»"'()]/g, '').trim();
+                    // Пытаемся загрузить .webp, если нет — .png (как в renderBosses)
+                    bossesHtml += `
+                        <div style="text-align: center; margin: 0 10px;">
+                            <img src="img/${safeName}.webp" 
+                                 onerror="if(!this.dataset.triedPng){this.dataset.triedPng=true; this.src='img/${safeName}.png';} else {this.style.display='none';}" 
+                                 style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px; border: 2px solid var(--border);">
+                            <div style="font-size: 12px; color: var(--text-muted); margin-top: 5px; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${bossData.name}</div>
+                        </div>
+                    `;
+                }
+            });
+
+            // 2. Собираем карточку
+            const card = document.createElement("div");
+            card.className = "card";
+            card.style.marginBottom = "20px";
+            card.style.padding = "20px";
+            
+            card.innerHTML = `
+                <div style="display: flex; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; gap: 10px;">
+                    ${bossesHtml}
+                </div>
+                
+                <div style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; border-left: 4px solid var(--accent);">
+                    <h3 style="color: var(--gold); margin-top: 0; margin-bottom: 10px;">${raid.title}</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 14px; color: var(--text-main);">
+                        <div>🕒 <b>Начало:</b> ${raid.start} МСК</div>
+                        <div>🕒 <b>Конец:</b> ${raid.end} МСК</div>
+                        <div>👤 <b>Рейдер:</b> ${raid.raider}</div>
+                        <div>🔗 <b>Рефф:</b> <a href="${raid.link}" target="_blank" style="color: var(--gold); text-decoration: underline;">${raid.link}</a></div>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(card);
+        });
+    }
+
+    
     // Инициализация
+    renderRaids();
     renderDebts();
     renderSets();
     renderBosses();
