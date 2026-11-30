@@ -3704,6 +3704,8 @@ function toggleDebtItem(bossName, itemName, el) {
         }
     }, 3000); // 3000 миллисекунд = 3 секунды
 }
+
+    
  // --- ЛОГИКА РЕЙДОВ ---
     function renderRaids() {
         const container = document.getElementById("raidsList");
@@ -3720,12 +3722,10 @@ function toggleDebtItem(bossName, itemName, el) {
             // 1. Собираем картинки боссов
             let bossesHtml = "";
             raid.bosses.forEach(bossName => {
-                // Ищем босса в базе, чтобы взять его имя для картинки
                 const bossData = bosses.find(b => b.name === bossName);
                 if (bossData) {
                     const safeName = bossData.name.replace(/[«»"'()]/g, '').trim();
-                    // Пытаемся загрузить .webp, если нет — .png (как в renderBosses)
-                       bossesHtml += `
+                    bossesHtml += `
                         <div style="text-align: center; display: flex; flex-direction: column; align-items: center;">
                             <img src="img/${safeName}.webp" 
                                  onerror="if(!this.dataset.triedPng){this.dataset.triedPng=true; this.src='img/${safeName}.png';} else {this.style.display='none';}" 
@@ -3739,6 +3739,11 @@ function toggleDebtItem(bossName, itemName, el) {
             });
 
             // 2. Собираем карточку
+            const card = document.createElement("div");
+            card.className = "card";
+            card.style.marginBottom = "20px";
+            card.style.padding = "20px";
+            
             card.innerHTML = `
                 <!-- Картинки боссов -->
                 <div style="display: flex; justify-content: center; flex-wrap: wrap; margin-bottom: 15px; gap: 15px;">
@@ -3773,7 +3778,7 @@ function toggleDebtItem(bossName, itemName, el) {
                 </div>
             `;
             
-            container.appendChild(card);
+            container.appendChild(card); 
         });
     }
 
