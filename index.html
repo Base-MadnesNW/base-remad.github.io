@@ -2368,7 +2368,7 @@
 
           const createCheckboxes = (arr, prefix) => {
             return arr.map(item => {
-              if (!item || item === "Комната" || item.startsWith("Мутаген") || item.startsWith("Ключ") || item.startsWith("Элемент")) return "";
+              if (!item || item.startsWith("Мутаген") || item.startsWith("Ключ") || item.startsWith("Элемент")) return "";
 
               const cleanName = item.replace(/\(x\d+\)/g, '').trim();
               const id = `drop_${b.name}_${prefix}_${cleanName}`;
