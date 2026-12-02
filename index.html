@@ -2383,10 +2383,10 @@
                 if (prefix === 'F') genderSuffix = "(Ж)";
               }
 
-              let baseImgPath;
+               let baseImgPath;
               if (cleanName === "Комната") {
                   // Если это комната — используем общую иконку
-                  baseImgPath = "img/Комната.jpg";
+                  baseImgPath = "img/Комната";
               } else {
                   // Для остальных предметов — ищем по имени босса и предмета
                   baseImgPath = `img/${safeBossName}_${safeItemName}${genderSuffix}`;
