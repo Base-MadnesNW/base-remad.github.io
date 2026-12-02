@@ -2365,7 +2365,7 @@
           } else {
             maleDrop = b.drop.split(',').map(s => s.trim().replace(/(М):|(Ж):/g, '').trim()).filter(Boolean);
           }
-
+   
           const createCheckboxes = (arr, prefix) => {
             return arr.map(item => {
               if (!item || item.startsWith("Мутаген") || item.startsWith("Ключ") || item.startsWith("Элемент")) return "";
@@ -2383,7 +2383,14 @@
                 if (prefix === 'F') genderSuffix = "(Ж)";
               }
 
-              const baseImgPath = `img/${safeBossName}_${safeItemName}${genderSuffix}`;
+              let baseImgPath;
+              if (cleanName === "Комната") {
+                  // Если это комната — используем общую иконку
+                  baseImgPath = "img/Комната.png";
+              } else {
+                  // Для остальных предметов — ищем по имени босса и предмета
+                  baseImgPath = `img/${safeBossName}_${safeItemName}${genderSuffix}`;
+              }
               const imgHtml = `<img src="${baseImgPath}.png" onerror="if(!this.dataset.triedJpg){this.dataset.triedJpg=true; this.src='${baseImgPath}.jpg';} else {this.style.display='none';}" style="width: 50px; height: 50px; object-fit: contain; border-radius: 4px; background: rgba(255,255,255,0.08); padding: 2px;">`;
 
               return `<label class="checkbox-label ${isChecked ? 'checked' : ''}" id="lbl_${id}">
